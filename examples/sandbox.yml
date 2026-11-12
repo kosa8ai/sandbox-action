@@ -1,0 +1,39 @@
+# Example: run a public repository's tests in a sealed kosa8 Cloud sandbox,
+# so the code runs in a throwaway microVM rather than on the CI runner.
+# Copy to .github/workflows/sandbox.yml and add the KOSA8_API_KEY secret
+# (Settings → Secrets and variables → Actions) with a key that has the
+# sandboxes:write scope.
+#
+# github.repository and github.sha are safe to put in the command (letters,
+# digits and -._/ only). Never paste free text such as a branch name or a
+# PR title into `command`.
+
+name: tests in a kosa8 sandbox
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - id: box
+        uses: kosa8ai/sandbox-action@v1
+        with:
+          api-key: ${{ secrets.KOSA8_API_KEY }}
+          template: python
+          timeout: "900"
+          command: |
+            set -e
+            cd /workspace
+            python3 -c "import io, tarfile, urllib.request; tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen('https://codeload.github.com/${{ github.repository }}/tar.gz/${{ github.sha }}').read())).extractall('src')"
+            cd src/*
+            python3 -m pip install -q -r requirements.txt pytest
+            python3 -m pytest -q
+
+      - name: Result
+        if: always()
+        run: echo "sandbox ${{ steps.box.outputs.sandbox-id }} exited ${{ steps.box.outputs.exit-code }}"
