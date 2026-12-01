@@ -1,5 +1,7 @@
 # kosa8 sandbox action
 
+**[kosa8](https://kosa8.com): Zero Trust cybersecurity infrastructure for AI agents.** Every agent sealed in its own microVM. Every action verified and recorded.
+
 A GitHub Action that runs a command in a sealed [kosa8 Cloud](https://docs.kosa8.com/guides/cloud/)
 sandbox (a microVM), prints its output, and deletes the sandbox afterwards.
 Use it to run untrusted code, an AI agent's changes, or a test suite somewhere
